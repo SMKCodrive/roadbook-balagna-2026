@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Roadbook Rallye di Balagna 2026</title>
+<meta name="claude:search" content="Roadbook interactif de copilote de rallye, à feuilleter page par page sur tablette ou téléphone, avec l'itinéraire horaire, un calcul des heures idéales à partir de l'heure de départ saisie . Les pages se chargent entièrement pour rester lisibles sans réseau. Mise en page sobre noir et blanc, typographie Archivo Black et Inter, accents rouges.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Roadbook BAL">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f0f);--ink:light-dark(#111,#f2f2f0);--mut:light-dark(#6b6b6b,#a3a3a0);--tile:light-dark(#efeeea,#1e1e1c);--line:light-dark(#111,#d8d8d4);--hair:light-dark(#dcdad4,#2e2e2b);--red:#e3262b;--pad:max(16px,env(safe-area-inset-left))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:500;line-height:1.05}
+b,strong{font-weight:700}
+.lab{font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--ink)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:max(10px,env(safe-area-inset-top)) var(--pad) 0}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1.5px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.smk{font-family:"Archivo Black",Inter,sans-serif;font-size:22px;letter-spacing:.01em}
+.cd{border-left:1.5px solid var(--line);padding-left:12px;line-height:1.25}
+.cd b{display:block;font-size:12px;letter-spacing:.22em}
+.cd span{font-size:9px;letter-spacing:.24em;text-transform:uppercase}
+.ref{text-align:end;line-height:1.3}
+.ref b{font-size:13px;letter-spacing:.06em}
+#load{font-size:11px;color:var(--mut)}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:1 0 auto;background:none;border:0;padding:12px 10px;min-height:48px;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;border-bottom:2px solid transparent;color:var(--mut)}
+nav button[aria-current=true]{color:var(--ink);border-color:var(--ink)}
+main>section{display:none;padding:20px var(--pad) 40px;max-width:1100px;margin:0 auto}
+main>section.on{display:block}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}
+.tile{background:var(--tile);padding:12px}
+.tile b{display:block;font-size:20px}
+.tile span{font-size:9px;letter-spacing:.2em;text-transform:uppercase}
+.rule{border-top:1.5px solid var(--line);margin:22px 0 14px}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.cd span{display:none}}
+</style>
+<header>
+  <div class="hd">
+    <div class="brand"><span class="smk">SMK.</span><div class="cd"><b>CODRIVE</b><span>Rally co-driver</span></div></div>
+    <div class="ref"><div class="lab" style="color:var(--mut)">Roadbook · V1</div><b>SMK-RB-2026-BAL</b><div id="load">Préparation…</div></div>
+  </div>
+  <nav>
+    <button data-v="accueil">Accueil</button>
+    <button data-v="horaires">Horaires</button>
+    <button data-v="roadbook">Roadbook</button>
+    <button data-v="trip">Trip</button>
+    <button data-v="infos">Infos</button>
+  </nav>
+</header>
+<main>
+
+<style>
+.title{font-size:clamp(34px,6vw,52px);letter-spacing:-.01em}
+.title b{font-family:"Archivo Black",Inter,sans-serif;font-weight:400}
+.crew{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px}
+.crew div b{display:block;font-size:16px;margin-top:3px}
+.crew .num{font-family:"Archivo Black";font-size:30px;line-height:1}
+.start{border-top:1.5px solid var(--line);padding:16px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.start label{display:block;margin-bottom:6px}
+.start input{width:100%;min-height:52px;padding:6px 12px;border:0;background:var(--tile);font-size:24px;font-weight:600;border-bottom:1.5px solid var(--line)}
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.links button{min-height:58px;border:1.5px solid var(--line);background:var(--bg);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;text-align:start;padding:0 14px}
+
+.urg{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;border-top:1.5px solid var(--line);padding-top:10px;color:inherit;text-decoration:none}
+.urg b{font-size:20px;color:var(--red)}
+@media(max-width:560px){.crew{grid-template-columns:repeat(2,minmax(0,1fr))}.start{grid-template-columns:1fr}.links{grid-template-columns:1fr}}
+</style>
+<style>
+.now{background:var(--tile);padding:16px;margin:18px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:end}
+.now .big{font-size:clamp(40px,8vw,60px);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.now .what{font-size:18px;font-weight:600}
+.now .in{font-size:14px;color:var(--mut)}
+.now .then{grid-column:1/-1;border-top:1px solid var(--hair);padding-top:8px;font-size:14px}
+.now button{min-height:48px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px var(--pad);border-bottom:1px solid var(--hair);scrollbar-width:none}
+.chips button{flex:none;min-height:40px;border:1px solid var(--hair);background:var(--bg);padding:0 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.chips button.on{border-color:var(--ink);background:var(--tile)}
+</style>
+<section id="accueil">
+  <div class="now" id="now_a"></div>
+  <div class="lab">Application roadbook · Rallye national (PEA) · Coupe de France des rallyes</div>
+  <h1 class="title" style="margin:12px 0 6px">Rallye di <b>Balagna</b></h1>
+  <div style="font-size:14px">L'Île-Rousse · 11–13 décembre 2026 · 100% asphalte</div>
+  <div class="rule"></div>
+  <div class="crew">
+    <div><span class="lab">Numéro</span><span class="num" style="display:block;margin-top:4px">#5</span></div>
+    <div><span class="lab">Pilote</span><b>Ghjuvanni ROSSI</b></div>
+    <div><span class="lab">Copilote</span><b>Kylian SARMEZAN</b></div>
+    <div><span class="lab">Voiture</span><b>Hyundai i20 N Rally2</b></div>
+    <div><span class="lab">Équipe</span><b>CHL Sport Auto</b></div>
+    <div><span class="lab">Groupe · classe</span><b>FRC2 · R5/Rally2</b></div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><b>8 ES</b><span>Épreuves spéciales</span></div>
+    <div class="tile"><b>125,92</b><span>km d'ES</span></div>
+    <div class="tile"><b>379,60</b><span>km au total</span></div>
+    <div class="tile"><b>2 · 5</b><span>Étapes · sections</span></div>
+  </div>
+  <div class="start">
+    <div><label class="lab" for="a_CH0">Mon heure · samedi 12 · CH0</label><input type="time" id="a_CH0" data-k="CH0"></div>
+    <div><label class="lab" for="a_CH6D">Mon heure · dimanche 13 · CH6D</label><input type="time" id="a_CH6D" data-k="CH6D"></div>
+  </div>
+  <p style="font-size:12px;color:var(--mut);margin:8px 0 0">À saisir le matin. Toutes les heures idéales de l'onglet Horaires se calculent à partir d'elle.</p>
+  <div class="links">
+    <button data-go="horaires">Mes horaires</button>
+    <button data-go="roadbook">Roadbook ASA</button>
+  </div>
+  <a class="urg" href="tel:+33689342481"><span class="lab">Urgence épreuve</span><b>06 89 34 24 81</b></a>
+</section>
+
+<style>
+.day{margin-bottom:28px}
+.dh{display:flex;justify-content:space-between;align-items:end;gap:10px;border-bottom:1.5px solid var(--line);padding-bottom:8px;margin-bottom:0}
+.dh h2{font-size:28px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--hair);text-align:start;white-space:nowrap}
+th{font-size:9px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--ink)}
+td.n{text-align:end;font-variant-numeric:tabular-nums}
+td.code{font-weight:700;font-size:12px;letter-spacing:.08em}
+td.me{font-weight:700;font-size:17px;background:var(--tile)}
+tr.S td{font-weight:700}
+tr.S td.code{color:var(--red)}
+tr.A td{border-top:1.5px solid var(--line);font-weight:700}
+tr.T td{font-weight:700;border-top:1.5px solid var(--line)}
+td input{width:7.6em;min-height:40px;border:0;border-bottom:3px solid transparent;background:transparent;color:inherit;font-weight:700;font-size:17px;padding:0 6px}
+td input.ov{border-bottom-color:var(--red);background:var(--bg);color:var(--ink)}
+tr.A td input{border-bottom-color:var(--ink)}
+.tw{display:inline-flex;align-items:center;gap:4px}
+.rs{border:1px solid var(--hair);background:var(--bg);color:var(--mut);width:32px;height:32px;line-height:1}
+td.code button{border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;color:inherit;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:4px;min-height:32px}
+.note{font-size:12px;color:var(--mut);margin:8px 0 0}
+</style>
+<section id="horaires">
+  <div class="now" id="now_h" style="margin-top:0"></div>
+  <div class="day"><div class="dh"><h2>Samedi 12</h2><span class="lab">Étape 1 · sections 1 à 3</span></div><div class="scroll"><table id="t1"></table></div>
+    <p class="note">Touche un code CH pour ouvrir sa page du roadbook. Toutes les heures se modifient : touche une heure pour la changer (retard, arrêt de course, reclassement…), toute la suite se recale à partir d'elle. Une heure modifiée est soulignée en rouge ; × revient à l'heure calculée. Lignes noires : départ et sorties de regroupement.</p></div>
+  <div class="day"><div class="dh"><h2>Dimanche 13</h2><span class="lab">Étape 2 · sections 4 et 5</span></div><div class="scroll"><table id="t2"></table></div></div>
+  <p class="note">Valeurs reprises telles quelles de l'itinéraire horaire du roadbook ASA (page 4). « Mon heure » = heure 1ère voiture + mon décalage.</p>
+</section>
+
+<style>
+.viewer{padding:0!important;max-width:none!important}
+.vbar{display:flex;gap:8px;align-items:center;padding:8px var(--pad);border-bottom:1px solid var(--hair)}
+.vbar select{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:0;background:var(--bg);padding:0 8px;font-size:15px}
+.vbar button{min-height:44px;min-width:52px;border:1.5px solid var(--line);background:var(--bg);font-weight:700}
+.pv{overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 0 calc(160px + env(safe-area-inset-bottom));background:var(--tile)}
+.pv img{display:block;margin:0 auto;width:100%;max-width:900px;background:#fff;box-shadow:0 0 0 1px var(--hair)}
+@media(min-width:700px) and (orientation:portrait){.pv.fit img{width:auto;max-width:100%;height:calc(100dvh - var(--hh,120px) - 118px - 160px - env(safe-area-inset-bottom))}}
+.pv.z2 img{width:180%;max-width:none;height:auto}
+.pv.z3 img{width:260%;max-width:none;height:auto}
+.vnav{position:fixed;left:0;right:0;bottom:0;display:none;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto;gap:8px;padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1.5px solid var(--line);z-index:6}
+.vnav button{min-height:60px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
+.vnav button:last-child{background:var(--tile)}
+.vnav span{align-self:center;text-align:center;min-width:5em;font-size:16px;font-weight:600}
+</style>
+<section id="roadbook" class="viewer">
+  <div class="vbar"><select id="jump_rb" aria-label="Aller à"></select><button id="zoom_rb" aria-label="Zoom">×1</button></div>
+  <div class="chips" id="chips_rb"></div>
+  <div class="pv fit" id="pv_rb"><img id="img_rb" alt="Page du roadbook ASA"></div>
+</section>
+
+<style>
+.tstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto auto auto;gap:6px;align-items:center;margin-bottom:8px}
+.tstrip div{line-height:1.1}.tstrip b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.tstrip span{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.tstrip button,.tb button{min-height:48px;min-width:52px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:15px}
+#trip .big{font-size:clamp(64px,16vw,120px);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.tgrid .tile b{font-size:34px;font-variant-numeric:tabular-nums}
+.tb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.tb button{min-height:64px;font-size:16px}
+.tb button.main{grid-column:1/-1;background:var(--tile)}
+#gps{font-size:13px;color:var(--mut)}
+.cal{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:14px}
+.cal input{width:6em;min-height:44px;border:0;border-bottom:1.5px solid var(--line);background:var(--tile);padding:0 8px;font-weight:600}
+</style>
+<div class="vnav" id="vnav"><div class="tstrip" style="grid-column:1/-1"><div><b id="s_p">0,00</b><span>Partiel km</span></div><div><b id="s_t">0,00</b><span>Total km</span></div><div><b id="s_v">0</b><span>km/h</span></div><button data-adj="-10">−10</button><button data-adj="10">+10</button><button data-raz>RAZ</button></div><button id="prev">◀ Préc.</button><span id="pn">1 / 104</span><button id="next">Suiv. ▶</button></div>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px 28px}
+.blk h3{font-size:20px;border-bottom:1.5px solid var(--line);padding-bottom:8px;margin-bottom:10px}
+.blk ol,.blk ul{margin:0;padding-inline-start:1.2em;font-size:15px}
+.blk li{margin-bottom:6px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px}
+.kv dt{font-size:9px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;padding-top:4px}
+.kv dd{margin:0}
+textarea{width:100%;min-height:170px;border:0;background:var(--tile);padding:12px;border-radius:0}
+.lnk{border:0;background:none;padding:0;color:var(--red);font-weight:600;font-size:14px}
+</style>
+<section id="trip">
+  <div class="dh"><h2>Trip</h2><span id="gps">GPS arrêté</span></div>
+  <div style="margin-top:16px"><span class="lab">Partiel</span><div class="big" id="t_p">0,00</div></div>
+  <div class="tgrid">
+    <div class="tile"><b id="t_t">0,00</b><span>Total km</span></div>
+    <div class="tile"><b id="t_v">0</b><span>Vitesse km/h</span></div>
+    <div class="tile"><b id="t_m">0</b><span>Moyenne km/h depuis RAZ</span></div>
+    <div class="tile"><b id="t_c">00:00</b><span>Temps depuis RAZ</span></div>
+  </div>
+  <div class="tb">
+    <button class="main" id="t_go">Démarrer le trip</button>
+    <button data-adj="-100">−100 m</button><button data-adj="-10">−10 m</button><button data-adj="10">+10 m</button><button data-adj="100">+100 m</button>
+    <button data-raz style="grid-column:span 2">RAZ partiel</button><button id="t_rt" style="grid-column:span 2">RAZ total</button>
+  </div>
+  <div class="cal"><label for="t_k" class="lab">Étalonnage</label><input id="t_k" type="number" step="0.1" inputmode="decimal" value="0"><span>% (ex. +1,5 si le GPS sous-estime)</span></div>
+  <p class="note">Trip GPS de secours : quelques mètres d'écart possibles par rapport au Terratrip. Le roadbook ASA est étalonné sur un Terratrip 202. L'écran reste allumé tant que le trip tourne.</p>
+</section>
+<section id="infos">
+  <a class="urg" href="tel:+33689342481" style="margin:0 0 22px"><span class="lab">Urgence épreuve</span><b>06 89 34 24 81</b></a>
+  <div class="grid2">
+    <div class="blk"><h3>Accident en ES</h3>
+      <ol>
+        <li>« SOS » ou voiture accidentée avec l'équipage à bord : s'arrêter immédiatement et porter assistance.</li>
+        <li>Voiture suivante → poste radio le plus proche : n° de l'équipage, nombre de personnes impliquées, lieu (page et case du roadbook ou carrefour), infos vitales (feu, eau…).</li>
+        <li>Voitures suivantes : s'arrêter si « SOS » montré, se garer en laissant la route libre.</li>
+        <li>Voiture arrêtée en ES : triangle rouge visible à 50 m.</li>
+      </ol>
+      <p style="margin:10px 0 0"><button class="lnk" data-page="rb:2">Page 2 du roadbook ASA →</button></p>
+    </div>
+    <div class="blk"><h3>Épreuves spéciales</h3>
+      <dl class="kv">
+        <dt>ES 1·3·5</dt><dd>Tesa / Feliceto · <b>13,05 km</b> <button class="lnk" data-page="rb:21">page →</button></dd>
+        <dt>ES 2·4·6</dt><dd>Cateri / Montegrosso · <b>10,41 km</b> <button class="lnk" data-page="rb:28">page →</button></dd>
+        <dt>ES 7·8</dt><dd>Pont du Fango / Notre-Dame de la Serra · <b>27,77 km</b> <button class="lnk" data-page="rb:75">page →</button></dd>
+      </dl>
+    </div>
+    <div class="blk"><h3>Lieux</h3>
+      <dl class="kv">
+        <dt>Parc fermé</dt><dd>Place Paoli, L'Île-Rousse · CH0 42°38.078'N 8°56.325'E</dd>
+        <dt>Assistance</dt><dd>Algajola</dd>
+        <dt>Regroup.</dt><dd>Parking de l'Ortaccia (dimanche, CH7A)</dd>
+        <dt>Vérifs adm.</dt><dd>Mairie d'Île-Rousse</dd>
+      </dl>
+      <p style="margin:10px 0 0"><button class="lnk" data-page="rb:22">Carte ES 1·3·5 →</button></p>
+    </div>
+    <div class="blk"><h3>Mes notes</h3>
+      <textarea id="notes" placeholder="Notes perso (restent sur cet appareil)"></textarea>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const D={"e1": [["CH0", "Sortie Parc Fermé - Place Paoli", "", "", "", "", "07:00", "09:52", "A"], ["CH1", "Tesa", "", "9,47", "9,47", "00:35", "07:35", "10:27", ""], ["SS 1", "Tesa/ Feliceto", "", "0,1", "9,57", "00:03", "07:38", "10:30", "S"], ["AL 1", "", "13,05", "", "22,62", "", "", "", ""], ["STOP 1", "", "", "0,46", "23,08", "", "", "", ""], ["CH2", "Cateri", "", "8,15", "31,23", "00:30", "08:08", "11:00", ""], ["SS 2", "Cateri/ Montegrosso", "", "0,1", "31,33", "00:03", "08:11", "11:03", "S"], ["AL 2", "", "10,41", "", "41,74", "", "", "", ""], ["STOP 2", "", "", "0,36", "42,10", "", "", "", ""], ["CH2A", "Entrée Assistance IN Algajola", "", "16,42", "58,52", "00:35", "08:46", "11:38", ""], ["CH2B", "Sortie Assistance OUT", "", "", "58,52", "00:30", "09:16", "12:08", ""], ["CH2C", "Entrée Regroup IN — RECLASSEMENT", "", "9,44", "67,96", "00:20", "09:36", "12:28", ""], ["CH2D", "Sortie Regroup OUT", "", "", "67,96", "03:10", "12:46", "15:38", "A"], ["CH3", "Tesa", "", "9,29", "77,25", "00:35", "13:21", "16:13", ""], ["SS 3", "Tesa/ Feliceto", "", "0,1", "77,35", "00:03", "13:24", "16:16", "S"], ["AL 3", "", "13,05", "", "90,40", "", "", "", ""], ["STOP 3", "", "", "0,46", "90,86", "", "", "", ""], ["CH4", "Cateri", "", "8,15", "99,01", "00:30", "13:54", "16:46", ""], ["SS 4", "Cateri/ Montegrosso", "", "0,1", "99,11", "00:03", "13:57", "16:49", "S"], ["AL 4", "", "10,41", "", "109,52", "", "", "", ""], ["STOP 4", "", "", "0,36", "109,88", "", "", "", ""], ["CH4A", "Entrée Assistance IN Algajola", "", "9,09", "118,97", "00:35", "14:32", "17:24", ""], ["CH4B", "Sortie Assistance OUT", "", "", "118,97", "00:40", "15:12", "18:04", ""], ["CH4C", "Entrée Regroup IN", "", "9,43", "128,40", "00:20", "15:32", "18:24", ""], ["CH4D", "Sortie Regroup OUT", "", "", "128,40", "00:30", "16:02", "18:54", "A"], ["CH5", "Tesa", "", "9,29", "137,69", "00:20", "16:22", "19:14", ""], ["SS 5", "Tesa/ Feliceto", "", "0,1", "137,79", "00:03", "16:25", "19:17", "S"], ["AL 5", "", "13,05", "", "150,84", "", "", "", ""], ["STOP 5", "", "", "0,46", "151,30", "", "", "", ""], ["CH6", "Cateri", "", "8,15", "159,45", "00:30", "16:55", "19:47", ""], ["SS 6", "Cateri/ Montegrosso", "", "0,1", "159,55", "00:03", "16:58", "19:50", "S"], ["AL 6", "", "10,41", "", "169,96", "", "", "", ""], ["STOP 6", "", "", "0,36", "170,32", "", "", "", ""], ["CH6A", "Entrée Assistance IN Algajola", "", "16,42", "186,74", "00:35", "17:33", "20:25", ""], ["CH6B", "Sortie Assistance OUT", "", "", "186,74", "00:40", "18:13", "21:05", ""], ["CH6C", "Parc Fermé IN - ILE ROUSSE", "", "9,43", "179,75", "00:20", "18:33", "21:25", ""], ["", "Etape 1 - Leg 1 totals", "70,38", "125,79", "196,17", "", "", "", "T"]], "e2": [["CH6D", "Start Parc Fermé - Place Paoli", "", "", "", "", "07:00", "09:52", "A"], ["CH6E", "Entrée Assistance IN", "", "8,06", "8,06", "00:15", "07:15", "10:07", ""], ["", "Assistance A - ALGAJOLA", "(0,00)", "", "", "00:20", "", "", ""], ["CH6F", "Sortie Assistance OUT", "", "", "", "", "07:35", "10:27", ""], ["CH7", "Pont du fango", "", "35,59", "43,65", "00:45", "08:20", "11:12", ""], ["SS 7", "Pont du fango - Notre Dame de la Serra", "", "0,1", "43,75", "00:03", "08:23", "11:15", "S"], ["AL 7", "", "27,77", "", "71,52", "", "", "", ""], ["STOP 7", "", "", "0,48", "72,00", "", "", "", ""], ["CH7A", "Entrée Regroup IN — parking de l'Ortaccia", "", "4,25", "76,25", "00:35", "08:58", "11:50", ""], ["CH7B", "Sortie Regroup OUT", "", "", "", "01:30", "10:28", "13:20", "A"], ["CH7C", "Entrée Assistance IN", "", "15,70", "91,95", "00:20", "10:48", "13:40", ""], ["", "Assistance A - ALGAJOLA", "(0,00)", "", "", "00:40", "", "", ""], ["CH7D", "Sortie Assistance OUT", "", "", "", "", "11:28", "14:20", ""], ["CH8", "Pont du fango", "", "35,59", "127,54", "00:45", "12:13", "15:05", ""], ["SS 8", "Pont du fango - Notre Dame de la Serra", "", "0,1", "127,64", "00:03", "12:16", "15:08", "S"], ["AL 8", "", "27,77", "", "155,41", "", "", "", ""], ["STOP 8", "", "", "0,48", "155,89", "", "", "", ""], ["CH8 A", "Parc Fermé IN - ILE ROUSSE", "", "27,54", "183,43", "01:10", "13:26", "16:18", ""], ["", "Etape 2 - Leg 2 totals", "55,54", "127,89", "183,43", "", "", "", "T"], ["", "Total Rallye", "125,92", "", "379,60", "", "", "", "T"]], "bm": [{"p": 1, "t": "Couverture"}, {"p": 2, "t": "Procédure de sécurité"}, {"p": 3, "t": "Symboles"}, {"p": 4, "t": "Itinéraire horaire"}, {"p": 5, "t": "Vérifications administratives → techniques"}, {"p": 9, "t": "sortie verifs technique → parc fermé"}, {"p": 14, "t": "ÉTAPE 1 — samedi 12 décembre"}, {"p": 16, "t": "0 SORTIE PARC FERME → CH 1 TESA"}, {"p": 21, "t": "Photos CH / DEP / AL / STOP — ES 1/3/5 TESA / FELICETO"}, {"p": 22, "t": "Carte générale"}, {"p": 23, "t": "1 TESA → 2 CATERI"}, {"p": 28, "t": "Photos CH / DEP / AL / STOP — ES 2/4/6 CATERI /MONTEGROSSO"}, {"p": 29, "t": "Carte générale"}, {"p": 30, "t": "ES 2 CATERI → 2A Entrée Assistance"}, {"p": 35, "t": "2B Sortie assistance → 2C entrée parc Regroup"}, {"p": 38, "t": "2D SORTIE PARC REGROUP → CH 3 TESA"}, {"p": 41, "t": "Photos CH / DEP / AL / STOP — ES 1/3/5 TESA / FELICETO"}, {"p": 42, "t": "Carte générale"}, {"p": 43, "t": "1 TESA → 2 CATERI"}, {"p": 47, "t": "Photos CH / DEP / AL / STOP — ES 2/4/6 CATERI /MONTEGROSSO"}, {"p": 48, "t": "Carte générale"}, {"p": 49, "t": "5D Sortie Parc Regroupement → CH 6 TESA"}, {"p": 52, "t": "1 TESA → 2 CATERI"}, {"p": 56, "t": "ES 2 CATERI → 2A Entrée Assistance"}, {"p": 61, "t": "2B Sortie assistance → 2C entrée parc Regroup"}, {"p": 64, "t": "ÉTAPE 2 — dimanche 13 décembre"}, {"p": 66, "t": "6D Sortie Parc fermé → 6E entrée assistance Algajola"}, {"p": 70, "t": "6F sortie assistance Algajola → 7 fango"}, {"p": 75, "t": "Photos CH / DEP / AL / STOP — ES 7/8 FANGO/Ntre DAME. SERRA"}, {"p": 77, "t": "FANGO7 → 7A"}, {"p": 81, "t": "7 FANGO → 7A ENTREE REGOUP CALVI"}, {"p": 83, "t": "7B SORTIE REGROUP → 7C ENTREE ASSISTANCE"}, {"p": 87, "t": "7D sortie assistance Algajola → 8 fango"}, {"p": 91, "t": "Photos CH / DEP / AL / STOP — ES 7/8 FANGO/Ntre DAME. SERRA"}, {"p": 93, "t": "FANGO7 → 7A"}, {"p": 97, "t": "7 FANGO → 7A ENTREE REGOUP CALVI"}, {"p": 104, "t": "Dernière page"}], "bk": []};
+const $=s=>document.querySelector(s);
+const S={get(k){try{return JSON.parse(localStorage.getItem('rb26_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('rb26_'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const docs={
+  rb:{n:104,path:i=>'pages/p-'+String(i).padStart(3,'0')+'.jpg',bm:D.bm,blobs:[]},
+  bk:{n:17,path:i=>'book/b-'+String(i).padStart(2,'0')+'.jpg',bm:D.bk,blobs:[]}};
+const src=(d,i)=>docs[d].blobs[i]||'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=';
+
+/* vues */
+const views=['accueil','horaires','roadbook','trip','infos'];
+let view='accueil';
+function setHH(){document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px')}
+function show(v){if(!views.includes(v))v='accueil';view=v;for(const s of views)$('#'+s).classList.toggle('on',s===v);
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+  const d=cd();$('#vnav').style.display=d?'grid':'none';if(d)upd(d);
+  if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);window.scrollTo(0,0);setHH()}
+const cd=()=>view==='roadbook'?'rb':null;
+document.querySelectorAll('nav button,[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v||b.dataset.go)));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+window.addEventListener('resize',setHH);
+
+/* heures */
+const times=S.get('times')||{};
+const toM=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
+const toT=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const PG={'CH0':16,'CH1':21,'CH2':28,'CH2A':34,'CH2B':35,'CH2D':38,'CH3':41,'CH4':47,'CH4D':49,'CH5':52,'CH6':56,'CH6B':61,'CH6D':66,'CH6F':70,'CH7':75,'CH7A':81,'CH7B':83,'CH7D':87,'CH8':91,'CH8 A':97};
+const CH={rb:[['Début',1],['Horaires',4],['Étape 1',14],['ES 1·3·5',21],['ES 2·4·6',28],['Assistance',34],['Regroup.',35],['Étape 2',64],['ES 7·8',75],['Regroup. Ortaccia',81]],
+          bk:[['Couverture',1],['La semaine',2],['ES 1·3·5',4],['ES 2·4·6',6],['ES 7·8',8],['Samedi',10],['Dimanche',11],['Cartes',13],['Emplacements',17]]};
+function sched(rows){let off=null;const out=[];for(const r of rows){const [c,l,,,,,f]=r;if(!f)continue;const v=times[c];if(v)off=toM(v)-toM(f);if(off!==null)out.push({c,l:l||c,m:v?toM(v):toM(f)+off})}return out}
+function renderNow(){
+  const d=new Date(),day=d.getFullYear()===2026&&d.getMonth()===11&&d.getDate()===13?2:1;
+  const list=sched(day===2?D.e2:D.e1),now=d.getHours()*60+d.getMinutes();let html;
+  if(!list.length)html='<div><div class="lab">'+(day===2?'Dimanche 13':'Samedi 12')+'</div><div class="what" style="margin-top:6px">Saisis ton heure de départ pour voir ton prochain contrôle.</div></div>';
+  else{let i=list.findIndex(x=>x.m>=now);if(i<0)i=list.length-1;const x=list[i],y=list[i+1],dm=x.m-now;
+    const inTxt=dm>0?(dm>=60?'dans '+Math.floor(dm/60)+' h '+String(dm%60).padStart(2,'0'):'dans '+dm+' min'):(dm===0?'maintenant':'');
+    html='<div><div class="lab">Prochain · '+esc(x.c)+'</div><div class="big" style="margin-top:6px">'+toT(x.m)+'</div><div class="what">'+esc(x.l)+'</div><div class="in">'+inTxt+'</div></div>'
+      +(PG[x.c]?'<button data-page="rb:'+PG[x.c]+'">Page '+PG[x.c]+'</button>':'<span></span>')
+      +(y?'<div class="then">Puis <b>'+esc(y.c)+'</b> · '+esc(y.l)+' · <b>'+toT(y.m)+'</b></div>':'')}
+  $('#now_a').innerHTML=html;$('#now_h').innerHTML=html}
+setInterval(renderNow,20000);
+function table(id,rows){
+  let off=null,h='<thead><tr><th>CH</th><th>Mon heure</th><th>Emplacement</th><th>Dist. ES</th><th>Liaison</th><th>Totale</th><th>Tps imparti</th><th>1ère voit.</th><th>Dern. voit.</th></tr></thead><tbody>';
+  for(const r of rows){
+    const [c,l,es,li,to,tp,f,la,fl]=r;let me='';
+    if(f){const v=times[c];if(v)off=toM(v)-toM(f);
+      const val=v||(off!==null?toT(toM(f)+off):'');
+      me='<span class="tw"><input type="time" class="'+(v?'ov':'')+'" data-k="'+esc(c)+'" value="'+esc(val)+'" aria-label="Mon heure '+esc(c)+'">'+(v&&fl!=='A'?'<button class="rs" data-rs="'+esc(c)+'" aria-label="Annuler la modification '+esc(c)+'">×</button>':'')+'</span>'}
+    const pg=PG[c];h+='<tr class="'+(fl||'')+'"><td class="code">'+(pg?'<button data-page="rb:'+pg+'" aria-label="'+esc(c)+' : ouvrir la page '+pg+' du roadbook">'+esc(c)+'</button>':esc(c))+'</td><td class="n me">'+me+'</td><td>'+esc(l)+'</td><td class="n">'+esc(es)+'</td><td class="n">'+esc(li)+'</td><td class="n">'+esc(to)+'</td><td class="n">'+esc(tp)+'</td><td class="n">'+esc(f)+'</td><td class="n">'+esc(la)+'</td></tr>'}
+  $(id).innerHTML=h+'</tbody>'}
+document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.rs;if(!k)return;delete times[k];S.set('times',times);renderTimes()});
+function renderTimes(){table('#t1',D.e1);table('#t2',D.e2);renderNow();$('#a_CH0').value=times.CH0||'';$('#a_CH6D').value=times.CH6D||''}
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
+  if(e.target.value)times[k]=e.target.value;else delete times[k];S.set('times',times);renderTimes()});
+renderTimes();
+
+/* visionneuses */
+const pos=S.get('pos')||{rb:1,bk:1},zz={rb:1,bk:1};
+const label=(d,n)=>{let t='';for(const b of docs[d].bm)if(b.p<=n)t=b.t;return t};
+function upd(d){const n=pos[d];let k=0;CH[d].forEach((c,i)=>{if(c[1]<=n)k=i});document.querySelectorAll('#chips_'+d+' button').forEach((b,i)=>b.classList.toggle('on',i===k));$('#img_'+d).src=src(d,n);$('#pn').textContent=n+' / '+docs[d].n;
+  const j=$('#jump_'+d);j.value='';j.options[0].textContent='p.'+n+' — '+label(d,n)}
+function go(d,n){pos[d]=Math.max(1,Math.min(docs[d].n,n));S.set('pos',pos);upd(d);$('#pv_'+d).scrollTo(0,0);window.scrollTo(0,0)}
+for(const d of ['rb']){
+  $('#chips_'+d).innerHTML=CH[d].map(c=>'<button data-page="'+d+':'+c[1]+'">'+esc(c[0])+'</button>').join('');
+  const j=$('#jump_'+d);j.innerHTML='<option value=""></option>'+docs[d].bm.map(b=>'<option value="'+b.p+'">p.'+b.p+' — '+esc(b.t)+'</option>').join('');
+  j.addEventListener('change',()=>{if(j.value)go(d,+j.value)});
+  $('#zoom_'+d).addEventListener('click',()=>{zz[d]=zz[d]%3+1;$('#pv_'+d).className='pv '+(zz[d]>1?'z'+zz[d]:'fit');$('#zoom_'+d).textContent='×'+[1,1.8,2.6][zz[d]-1]});
+  let tx=null,ty=null;const pv=$('#pv_'+d);
+  pv.addEventListener('touchstart',e=>{if(e.touches.length===1&&zz[d]===1){tx=e.touches[0].clientX;ty=e.touches[0].clientY}else tx=null},{passive:true});
+  pv.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+    if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)go(d,pos[d]+(dx<0?1:-1));tx=null},{passive:true});
+  upd(d)}
+$('#prev').addEventListener('click',()=>{const d=cd();if(d)go(d,pos[d]-1)});
+$('#next').addEventListener('click',()=>{const d=cd();if(d)go(d,pos[d]+1)});
+document.addEventListener('keydown',e=>{const d=cd();if(!d||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')go(d,pos[d]+1);if(e.key==='ArrowLeft')go(d,pos[d]-1)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-page]');if(!b)return;const [d,n]=b.dataset.page.split(':');show('roadbook');go(d,+n)});
+
+/* trip GPS */
+const T=Object.assign({t:0,p:0,k:0,pt0:0,on:false},S.get('trip')||{});let last=null,wid=null,wl=null,spd=0,tick=null;
+const f2=m=>(m/1000).toFixed(2).replace('.',',');
+function tdraw(){const k=1+T.k/100,p=T.p*k,tt=T.t*k;
+  for(const [a,b] of [['#t_p','#s_p'],['#t_t','#s_t']]){}
+  $('#t_p').textContent=f2(p);$('#s_p').textContent=f2(p);$('#t_t').textContent=f2(tt);$('#s_t').textContent=f2(tt);
+  const v=Math.round(spd*3.6);$('#t_v').textContent=v;$('#s_v').textContent=v;
+  const el=T.pt0?(Date.now()-T.pt0)/1000:0;$('#t_c').textContent=String(Math.floor(el/3600)?Math.floor(el/3600)+':':'')+String(Math.floor(el/60)%60).padStart(2,'0')+':'+String(Math.floor(el)%60).padStart(2,'0');
+  $('#t_m').textContent=el>5?Math.round(p/1000/(el/3600)):0;
+  $('#t_go').textContent=T.on?'Arrêter le trip':'Démarrer le trip';$('#t_k').value=T.k}
+const tsave=()=>S.set('trip',T);
+function hav(a,b){const R=6371008.8,r=Math.PI/180,dl=(b.latitude-a.latitude)*r,dn=(b.longitude-a.longitude)*r,x=Math.sin(dl/2)**2+Math.cos(a.latitude*r)*Math.cos(b.latitude*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function onPos(p){const c=p.coords;$('#gps').textContent='GPS ±'+Math.round(c.accuracy)+' m';
+  if(c.accuracy>30)return;
+  if(last){const d=hav(last,c),dt=(p.timestamp-last.ts)/1000;
+    const v=(c.speed!=null&&c.speed>=0)?c.speed:(dt>0?d/dt:0);spd=v;
+    if(d>=Math.max(3,c.accuracy*0.5)||(v>2&&d>0)){if(d<dt*90){T.t+=d;T.p+=d}last={latitude:c.latitude,longitude:c.longitude,ts:p.timestamp};tsave()}}
+  else last={latitude:c.latitude,longitude:c.longitude,ts:p.timestamp};
+  tdraw()}
+async function lock(){try{if('wakeLock' in navigator)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function tstart(){if(!navigator.geolocation){$('#gps').textContent='GPS indisponible ici';return}
+  T.on=true;if(!T.pt0)T.pt0=Date.now();last=null;tsave();
+  wid=navigator.geolocation.watchPosition(onPos,e=>{$('#gps').textContent=e.code===1?'GPS refusé : autorise la localisation pour Safari':'GPS : signal perdu'},{enableHighAccuracy:true,maximumAge:0,timeout:15000});
+  lock();tick=setInterval(tdraw,1000);tdraw()}
+function tstop(){T.on=false;tsave();if(wid!==null)navigator.geolocation.clearWatch(wid);wid=null;clearInterval(tick);spd=0;try{wl&&wl.release()}catch(e){}$('#gps').textContent='GPS arrêté';tdraw()}
+$('#t_go').addEventListener('click',()=>T.on?tstop():tstart());
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-adj],[data-raz]');if(!b)return;const k=1+T.k/100;
+  if(b.dataset.adj){const d=+b.dataset.adj/k;T.p=Math.max(0,T.p+d);T.t=Math.max(0,T.t+d)}else{T.p=0;T.pt0=Date.now()}tsave();tdraw()});
+$('#t_rt').addEventListener('click',()=>{T.t=0;T.p=0;T.pt0=Date.now();tsave();tdraw()});
+$('#t_k').addEventListener('change',()=>{const v=parseFloat(String($('#t_k').value).replace(',','.'));T.k=isFinite(v)?Math.max(-20,Math.min(20,v)):0;tsave();tdraw()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&T.on)lock()});
+if(T.on)tstart();else tdraw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* notes */
+const nt=$('#notes');nt.value=S.get('notes')||'';nt.addEventListener('input',()=>S.set('notes',nt.value));
+
+show(location.hash.slice(1));
+
+/* préchargement complet pour usage hors réseau */
+(async()=>{const el=$('#load'),B=[["rb", "rb-1.json"], ["rb", "rb-2.json"], ["rb", "rb-3.json"], ["rb", "rb-4.json"]];let ok=0,tot=docs.rb.n;
+  for(const [d,u] of B){for(let k=0;k<3;k++){try{const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();
+    for(const [i,s] of Object.entries(j)){const b=await (await fetch(s)).blob();docs[d].blobs[+i]=URL.createObjectURL(b);ok++}
+    el.textContent='Chargement '+ok+' / '+tot;const c=cd();if(c)upd(c);break}catch(e){}}}
+  el.textContent=ok===tot?'Prêt hors réseau':'Chargé '+ok+' / '+tot+' · rouvrir avec réseau'})();
+}
+</script>
+</body>
+</html>
